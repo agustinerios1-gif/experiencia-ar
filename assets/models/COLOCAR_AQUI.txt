@@ -1,0 +1,3 @@
+Colocá acá tu archivo mesa.glb. Si no existe, la app usa automáticamente
+una mesa de prueba generada con geometrías de three.js.
+Ver README.md, sección 7.
