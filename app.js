@@ -75,13 +75,19 @@ startButton.addEventListener('click', async () => {
 
 function friendlyErrorMessage(err) {
   const msg = (err && err.message) ? err.message : String(err);
+
+  // Mensajes específicos que ya armamos nosotros (target faltante, timeout,
+  // etc.) se muestran tal cual, son más útiles que un mensaje genérico.
+  if (msg.includes('marcador') || msg.includes('tardó demasiado')) {
+    return msg;
+  }
   if (msg.includes('Permission') || msg.includes('NotAllowed')) {
     return 'Necesitamos permiso de cámara. Revisá la configuración del navegador e intentá de nuevo.';
   }
   if (location.protocol !== 'https:' && location.hostname !== 'localhost') {
     return 'Esta experiencia requiere HTTPS para usar la cámara.';
   }
-  return 'No se pudo iniciar la cámara en este dispositivo/navegador.';
+  return `No se pudo iniciar la cámara en este dispositivo/navegador. Detalle: ${msg}`;
 }
 
 /* ============================================================================
@@ -89,6 +95,11 @@ function friendlyErrorMessage(err) {
    ========================================================================== */
 
 async function initAR() {
+  // Chequeo previo: si el archivo .mind no existe o no carga, MindAR puede
+  // quedarse "esperando" sin arrojar un error claro. Lo verificamos antes
+  // de arrancar la cámara para poder mostrar un mensaje útil.
+  await checkTargetFileExists(TARGET_SRC);
+
   mindarThree = new MindARThree({
     container: arContainer,
     imageTargetSrc: TARGET_SRC,
@@ -158,13 +169,49 @@ async function initAR() {
   // Cargamos el modelo de la mesa (GLB si existe, si no, geometría de prueba).
   loadTableModel(tableRoot);
 
-  await mindarThree.start();
+  // Si algo se traba en mindarThree.start() (cámara, carga del target,
+  // inicialización del motor de tracking), no queremos que la app se
+  // quede en silencio para siempre: after N segundos mostramos error.
+  await withTimeout(
+    mindarThree.start(),
+    20000,
+    'La cámara tardó demasiado en iniciar. Revisá la consola del navegador para más detalles.'
+  );
 
   renderer.setAnimationLoop(() => {
     renderer.render(scene, camera);
   });
 
   setStatus('Buscando QR…');
+}
+
+async function checkTargetFileExists(url) {
+  try {
+    const res = await fetch(url, { method: 'GET', cache: 'no-store' });
+    if (!res.ok) {
+      throw new Error(
+        `No se encontró el archivo de marcador (${url}) — status ${res.status}. ` +
+        `Generá qr-target.mind (ver README, sección 6) y colocalo en esa ruta.`
+      );
+    }
+  } catch (err) {
+    // Si el fetch falla directamente (CORS, red, mixed content), avisamos igual.
+    console.error('Error verificando el archivo de target:', err);
+    throw new Error(
+      `No se pudo cargar el archivo de marcador en "${url}". ` +
+      `Verificá que exista, que la ruta sea correcta, y que se sirva por HTTPS. Detalle: ${err.message || err}`
+    );
+  }
+}
+
+function withTimeout(promise, ms, timeoutMessage) {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error(timeoutMessage)), ms);
+    promise.then(
+      (value) => { clearTimeout(timer); resolve(value); },
+      (err) => { clearTimeout(timer); reject(err); }
+    );
+  });
 }
 
 function setStatus(text) {

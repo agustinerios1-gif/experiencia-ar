@@ -178,18 +178,27 @@ Recordá: **no importa qué texto/URL codifique el QR** — solo importa su
 patrón visual, que es lo que MindAR usa como imagen de referencia para el
 tracking.
 
-1. **Generá un QR** con cualquier generador gratuito online (por ejemplo
-   qr-code-generator.com, o cualquier otro). Codificá lo que quieras (podés
-   poner la URL de tu propia web AR, por comodidad). Descargalo como PNG,
-   con buena resolución (al menos 500x500px) y **buen contraste** (negro
-   sobre blanco, sin logos superpuestos que tapen los patrones de esquina).
+> **Ya incluí en el proyecto la imagen que me pasaste**, guardada en
+> `assets/targets/qr-code.png`. Es un QR de 307x306px — funciona para
+> probar, pero para producción te recomiendo uno de al menos 500x500px
+> (más resolución = más puntos característicos = tracking más estable).
+> **Importante:** yo no puedo compilar el `.mind` por vos — ese paso
+> requiere el compilador oficial de MindAR, que corre en el navegador
+> (usa WebGL/canvas del lado del cliente) y no es algo que pueda ejecutar
+> desde este entorno. Es un paso de 1 minuto que tenés que hacer vos, así
+> que seguí el punto 2 de abajo con el archivo que ya te dejé en el proyecto.
+
+1. **Ya tenés el QR** (`assets/targets/qr-code.png`, incluido en el zip).
+   Si más adelante querés reemplazarlo por otro, generalo con cualquier
+   generador gratuito online, en PNG, con buen contraste (negro sobre
+   blanco, sin logos superpuestos que tapen los patrones de esquina).
 
 2. **Compilá esa imagen a un archivo `.mind`** usando la herramienta oficial
    de MindAR (gratuita, corre en el navegador, no hace falta instalar
    nada):
    - Entrá a **https://hiukim.github.io/mind-ar-js-doc/tools/compile/**
      (o buscá "MindAR image target compiler" si cambió la URL).
-   - Subí el PNG del QR.
+   - Subí `assets/targets/qr-code.png` (el mismo archivo que ya está en tu proyecto).
    - Click en "Start" / compilar.
    - Descargá el archivo resultante, va a llamarse algo como `targets.mind`.
 
@@ -198,8 +207,10 @@ tracking.
    web-ar/assets/targets/qr-target.mind
    ```
    (la ruta ya está configurada en `app.js` en la constante `TARGET_SRC`).
+   Sin este archivo específico, la app no va a detectar nada — el PNG solo
+   no alcanza, MindAR necesita el `.mind` compilado.
 
-4. **Imprimí el QR** (el mismo PNG que usaste para compilar) en papel,
+4. **Imprimí el QR** (`qr-code.png`, el mismo que compilaste) en papel,
    procurando:
    - Buen tamaño: por defecto el proyecto asume **20cm x 20cm** — cuanto
      más grande, más lejos podés alejarte y seguir trackeando bien.
