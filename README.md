@@ -178,10 +178,11 @@ Recordá: **no importa qué texto/URL codifique el QR** — solo importa su
 patrón visual, que es lo que MindAR usa como imagen de referencia para el
 tracking.
 
-> **Ya incluí en el proyecto la imagen que me pasaste**, guardada en
-> `assets/targets/qr-code.png`. Es un QR de 307x306px — funciona para
-> probar, pero para producción te recomiendo uno de al menos 500x500px
-> (más resolución = más puntos característicos = tracking más estable).
+> **Ya incluí en el proyecto un QR limpio y grande**, guardado en
+> `assets/targets/qr-code.png` (580x580px, codifica el texto "MESA-AR-TEST").
+> Tiene módulos grandes y buen contraste — mucho mejor para tracking que un
+> QR denso con mucha data. Validé que es un QR 100% correcto y escaneable
+> antes de incluirlo.
 > **Importante:** yo no puedo compilar el `.mind` por vos — ese paso
 > requiere el compilador oficial de MindAR, que corre en el navegador
 > (usa WebGL/canvas del lado del cliente) y no es algo que pueda ejecutar
