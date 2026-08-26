@@ -16,7 +16,7 @@ const MARKER_SIZE = 0.20; // 20 cm
 // Escala general de la mesa 3D (además del efecto de MARKER_SIZE arriba).
 // 1.0 = tamaño "natural" del modelo. Subilo o bajalo para ajustar el tamaño
 // visual de la mesa respecto del QR.
-const TABLE_SCALE = 1.5;
+const TABLE_SCALE = 1.2;
 
 // Posición de la mesa relativa al centro del QR (origen 0,0,0).
 // Unidades: "unidades de marcador" (1 unidad = ancho del QR = MARKER_SIZE).
