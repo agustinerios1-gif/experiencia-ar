@@ -1,2 +1,0 @@
-Colocá acá el archivo qr-target.mind generado con el compilador de MindAR.
-Ver README.md, sección 6, para las instrucciones completas.
