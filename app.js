@@ -16,7 +16,7 @@ const MARKER_SIZE = 0.20; // 20 cm
 // Escala general de la mesa 3D (además del efecto de MARKER_SIZE arriba).
 // 1.0 = tamaño "natural" del modelo. Subilo o bajalo para ajustar el tamaño
 // visual de la mesa respecto del QR.
-const TABLE_SCALE = 1.0;
+const TABLE_SCALE = 3.0;
 
 // Posición de la mesa relativa al centro del QR (origen 0,0,0).
 // Unidades: "unidades de marcador" (1 unidad = ancho del QR = MARKER_SIZE).
@@ -29,7 +29,7 @@ const TABLE_POSITION = { x: 0, y: 0, z: 0 };
 // flotando de canto o dada vuelta. Ajustá según la orientación real de tu modelo.
 // Si tu mesa queda al revés o de costado, probá otros múltiplos de 90°:
 // 0, 90, 180 ó 270 (equivalen a las 4 posiciones posibles al girar en X).
-const TABLE_ROTATION = { x: 0, y: 0, z: 0 };
+const TABLE_ROTATION = { x: 90, y: 0, z: 0 };
 
 // Ruta al archivo .mind (target compilado a partir de la imagen del QR).
 // Ver README.md → "Cómo generar el QR / target" para instrucciones.
