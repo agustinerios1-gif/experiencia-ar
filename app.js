@@ -29,7 +29,7 @@ const TABLE_POSITION = { x: 0, y: 0, z: 0 };
 // flotando de canto o dada vuelta. Ajustá según la orientación real de tu modelo.
 // Si tu mesa queda al revés o de costado, probá otros múltiplos de 90°:
 // 0, 90, 180 ó 270 (equivalen a las 4 posiciones posibles al girar en X).
-const TABLE_ROTATION = { x: 90, y: 0, z: 0 };
+const TABLE_ROTATION = { x: 0, y: 0, z: 0 };
 
 // Ruta al archivo .mind (target compilado a partir de la imagen del QR).
 // Ver README.md → "Cómo generar el QR / target" para instrucciones.
