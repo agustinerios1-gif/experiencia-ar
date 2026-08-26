@@ -1,0 +1,2 @@
+Carpeta reservada para texturas adicionales que quieras usar (por ejemplo
+si tu mesa.glb las referencia como archivos externos en vez de embebidas).
