@@ -46,11 +46,22 @@
     <div id="quiz-scroll">
       <!-- Las 3 rondas de preguntas se generan dinámicamente en quiz.js -->
       <div id="quiz-rounds"></div>
-      <div id="quiz-done" class="quiz-done hidden">
-        <p>Respuestas enviadas</p>
-      </div>
     </div>
   </section>
+
+  <!-- Sección secreta con las respuestas de las 3 rondas (solo accesible por el botón invisible) -->
+  <section id="admin-section" class="hidden" aria-hidden="true">
+    <div id="admin-scroll">
+      <div class="admin-header">
+        <h2>Respuestas</h2>
+        <button id="admin-close" aria-label="Cerrar">✕</button>
+      </div>
+      <div id="admin-content"></div>
+    </div>
+  </section>
+
+  <!-- Botón secreto, abajo a la izquierda, del mismo color que el fondo -->
+  <button id="secret-button" aria-hidden="true" tabindex="-1"></button>
 
   <!-- Pantalla inicial -->
   <div id="start-screen" class="overlay">

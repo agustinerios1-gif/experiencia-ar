@@ -281,16 +281,19 @@ html, body {
 .quiz-round {
   display: flex;
   flex-direction: column;
-  gap: 24px;
-  padding-bottom: 32px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.quiz-round:last-of-type {
-  border-bottom: none;
 }
 
 .quiz-round.hidden {
+  display: none;
+}
+
+.quiz-step {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.quiz-step.hidden {
   display: none;
 }
 
@@ -316,6 +319,24 @@ html, body {
   font-weight: 600;
   padding: 0;
   color: #fff;
+}
+
+.quiz-name-input {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #fff;
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-size: 15px;
+  outline: none;
+}
+
+.quiz-name-input:focus {
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+.quiz-name-input::placeholder {
+  color: rgba(255, 255, 255, 0.4);
 }
 
 .quiz-options {
@@ -346,7 +367,8 @@ html, body {
   font-weight: 600;
 }
 
-.quiz-submit {
+.quiz-submit,
+.quiz-continue {
   align-self: flex-start;
   background: #fff;
   color: #000;
@@ -359,13 +381,9 @@ html, body {
   transition: opacity 0.15s ease, transform 0.15s ease;
 }
 
-.quiz-submit:active {
+.quiz-submit:active,
+.quiz-continue:active {
   transform: scale(0.97);
-}
-
-.quiz-submit:disabled {
-  opacity: 0.35;
-  cursor: not-allowed;
 }
 
 .quiz-warning {
@@ -374,19 +392,160 @@ html, body {
   min-height: 16px;
 }
 
-.quiz-done {
+/* Paso de resultado (Nombre + imagen + texto) mostrado tras enviar cada ronda */
+.result-name-label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.result-name-value {
+  font-size: 20px;
+  font-weight: 700;
+  margin-top: 4px;
+}
+
+.result-image {
+  width: 100%;
+  max-width: 280px;
+  aspect-ratio: 9 / 16;
+  border-radius: 16px;
+  background: linear-gradient(160deg, #3a2f28 0%, #6b4b32 45%, #a97a4c 100%);
   display: flex;
   align-items: center;
   justify-content: center;
-  flex: 1;
-  min-height: 40vh;
+  align-self: center;
+  overflow: hidden;
 }
 
-.quiz-done.hidden {
+.result-image svg {
+  width: 40%;
+  height: 40%;
+  opacity: 0.55;
+}
+
+.result-caption {
+  text-align: center;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.quiz-continue {
+  align-self: center;
+}
+
+.result-final-text {
+  text-align: center;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.result-final-text.hidden {
   display: none;
 }
 
-.quiz-done p {
-  font-size: 20px;
+.quiz-continue.hidden {
+  display: none;
+}
+
+/* ============================================================================
+   Sección secreta de respuestas (admin)
+   ========================================================================== */
+
+#admin-section {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: #0b0908;
+  color: #fff;
+  transform: translateX(100%);
+  transition: transform 0.28s ease;
+  overflow: hidden;
+}
+
+#admin-section.open {
+  transform: translateX(0);
+}
+
+#admin-section.hidden {
+  display: block;
+}
+
+#admin-scroll {
+  height: 100%;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 20px;
+  padding-top: calc(20px + env(safe-area-inset-top, 0px));
+  padding-bottom: calc(40px + env(safe-area-inset-bottom, 0px));
+}
+
+.admin-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+
+.admin-header h2 {
+  font-size: 18px;
   font-weight: 700;
+}
+
+#admin-close {
+  background: rgba(255, 255, 255, 0.08);
+  border: none;
+  color: #fff;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.admin-round {
+  padding: 16px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.admin-round:last-child {
+  border-bottom: none;
+}
+
+.admin-name {
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.admin-answer {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.8);
+  line-height: 1.6;
+}
+
+.admin-empty {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.4);
+  font-style: italic;
+}
+
+/* ============================================================================
+   Botón secreto (abajo a la izquierda, del mismo color que el fondo)
+   ========================================================================== */
+
+#secret-button {
+  position: fixed;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  left: 16px;
+  z-index: 50;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #000;
+  border: none;
+  padding: 0;
+  cursor: pointer;
 }

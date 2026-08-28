@@ -1,6 +1,6 @@
-// Lógica del menú hamburguesa + sección de Preguntas (3 rondas).
-// Está separado de app.js a propósito: no toca nada de la lógica de
-// cámara/AR, así que no hay riesgo de romper el tracking al modificar esto.
+// Lógica del menú hamburguesa + sección de Preguntas (3 rondas, con nombre,
+// paso de resultado, y sección secreta de respuestas). Está separado de
+// app.js a propósito: no toca nada de la lógica de cámara/AR.
 
 (function () {
   const QUESTIONS = [
@@ -27,13 +27,25 @@
   const navMenu = document.getElementById('nav-menu');
   const quizSection = document.getElementById('quiz-section');
   const quizRoundsContainer = document.getElementById('quiz-rounds');
-  const quizDone = document.getElementById('quiz-done');
+  const secretButton = document.getElementById('secret-button');
+  const adminSection = document.getElementById('admin-section');
+  const adminClose = document.getElementById('admin-close');
+  const adminContent = document.getElementById('admin-content');
 
-  // Guarda las respuestas de cada ronda. answers[1] = { color, lugar, musica }, etc.
+  // Guarda las respuestas de cada ronda. answers[1] = { name, color, lugar, musica }, etc.
   const answers = {};
 
+  // Ícono simple (silueta) para el placeholder de imagen, sin depender de internet.
+  const PLACEHOLDER_SVG = `
+    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M4 16.5L8.5 11L12 14.5L16 10L20 16.5" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="8" cy="8" r="1.5" fill="white"/>
+      <rect x="3" y="4" width="18" height="16" rx="2" stroke="white" stroke-width="1.5"/>
+    </svg>
+  `;
+
   /* ------------------------------------------------------------------------
-     Construcción de las 3 rondas de preguntas (misma estructura x3)
+     Construcción de las 3 rondas (paso de preguntas + paso de resultado)
      ------------------------------------------------------------------------ */
 
   function buildRound(roundNumber) {
@@ -44,11 +56,33 @@
     roundEl.dataset.round = String(roundNumber);
     if (roundNumber !== 1) roundEl.classList.add('hidden');
 
+    /* ---- Paso 1: preguntas (nombre + las 3 preguntas) ---- */
+    const stepQuestions = document.createElement('div');
+    stepQuestions.className = 'quiz-step quiz-step-questions';
+
     const title = document.createElement('div');
     title.className = 'quiz-round-title';
     title.textContent = `Ronda ${roundNumber} de ${TOTAL_ROUNDS}`;
-    roundEl.appendChild(title);
+    stepQuestions.appendChild(title);
 
+    // Pregunta 0: nombre (campo de texto libre)
+    const nameFieldset = document.createElement('fieldset');
+    nameFieldset.className = 'quiz-question';
+    const nameLegend = document.createElement('legend');
+    nameLegend.textContent = '¿Cuál es tu nombre?';
+    const nameInput = document.createElement('input');
+    nameInput.type = 'text';
+    nameInput.className = 'quiz-name-input';
+    nameInput.placeholder = 'Escribí tu nombre';
+    nameInput.addEventListener('input', () => {
+      answers[roundNumber].name = nameInput.value.trim();
+      warning.textContent = '';
+    });
+    nameFieldset.appendChild(nameLegend);
+    nameFieldset.appendChild(nameInput);
+    stepQuestions.appendChild(nameFieldset);
+
+    // Las 3 preguntas de opción múltiple
     QUESTIONS.forEach((q, qIndex) => {
       const fieldset = document.createElement('fieldset');
       fieldset.className = 'quiz-question';
@@ -71,55 +105,102 @@
       });
 
       fieldset.appendChild(optionsWrap);
-      roundEl.appendChild(fieldset);
+      stepQuestions.appendChild(fieldset);
+
+      optionsWrap.addEventListener('click', (event) => {
+        const optBtn = event.target.closest('.quiz-option');
+        if (!optBtn) return;
+        optionsWrap.querySelectorAll('.quiz-option').forEach((b) => b.classList.remove('selected'));
+        optBtn.classList.add('selected');
+        answers[roundNumber][q.key] = optBtn.dataset.value;
+        warning.textContent = '';
+      });
     });
 
     const warning = document.createElement('p');
     warning.className = 'quiz-warning';
-    roundEl.appendChild(warning);
+    stepQuestions.appendChild(warning);
 
     const submitBtn = document.createElement('button');
     submitBtn.type = 'button';
     submitBtn.className = 'quiz-submit';
     submitBtn.textContent = 'Enviar';
-    roundEl.appendChild(submitBtn);
+    stepQuestions.appendChild(submitBtn);
 
-    // Selección de opciones dentro de esta ronda
-    roundEl.querySelectorAll('.quiz-options').forEach((group) => {
-      const questionKey = group.dataset.question;
-      group.addEventListener('click', (event) => {
-        const optBtn = event.target.closest('.quiz-option');
-        if (!optBtn) return;
-        group.querySelectorAll('.quiz-option').forEach((b) => b.classList.remove('selected'));
-        optBtn.classList.add('selected');
-        answers[roundNumber][questionKey] = optBtn.dataset.value;
-        warning.textContent = '';
-      });
-    });
+    /* ---- Paso 2: resultado (nombre + imagen + texto + continuar/final) ---- */
+    const stepResult = document.createElement('div');
+    stepResult.className = 'quiz-step quiz-step-result hidden';
+
+    const resultNameLabel = document.createElement('div');
+    resultNameLabel.className = 'result-name-label';
+    resultNameLabel.textContent = 'Nombre';
+    stepResult.appendChild(resultNameLabel);
+
+    const resultNameValue = document.createElement('div');
+    resultNameValue.className = 'result-name-value';
+    stepResult.appendChild(resultNameValue);
+
+    const resultImage = document.createElement('div');
+    resultImage.className = 'result-image';
+    resultImage.innerHTML = PLACEHOLDER_SVG;
+    stepResult.appendChild(resultImage);
+
+    const resultCaption = document.createElement('p');
+    resultCaption.className = 'result-caption';
+    resultCaption.textContent = 'Acá va un texto';
+    stepResult.appendChild(resultCaption);
+
+    const continueBtn = document.createElement('button');
+    continueBtn.type = 'button';
+    continueBtn.className = 'quiz-continue';
+    continueBtn.textContent = 'Continuar';
+
+    const finalText = document.createElement('p');
+    finalText.className = 'result-final-text hidden';
+    finalText.textContent = 'Todas las respuestas fueron enviadas';
+
+    if (roundNumber < TOTAL_ROUNDS) {
+      stepResult.appendChild(continueBtn);
+    } else {
+      continueBtn.classList.add('hidden');
+      finalText.classList.remove('hidden');
+      stepResult.appendChild(finalText);
+    }
+
+    roundEl.appendChild(stepQuestions);
+    roundEl.appendChild(stepResult);
 
     // Envío de esta ronda
     submitBtn.addEventListener('click', () => {
-      const answered = QUESTIONS.every((q) => answers[roundNumber][q.key]);
-      if (!answered) {
-        warning.textContent = 'Respondé las 3 preguntas antes de enviar.';
+      const nameOk = !!(answers[roundNumber].name && answers[roundNumber].name.length > 0);
+      const questionsOk = QUESTIONS.every((q) => answers[roundNumber][q.key]);
+      if (!nameOk || !questionsOk) {
+        warning.textContent = 'Completá tu nombre y las 3 preguntas antes de enviar.';
         return;
       }
+
+      resultNameValue.textContent = answers[roundNumber].name;
 
       window.dispatchEvent(new CustomEvent('quiz-round-submitted', {
         detail: { round: roundNumber, answers: answers[roundNumber] }
       }));
 
-      if (roundNumber < TOTAL_ROUNDS) {
-        roundEl.classList.add('hidden');
-        const nextRound = quizRoundsContainer.querySelector(`.quiz-round[data-round="${roundNumber + 1}"]`);
-        if (nextRound) {
-          nextRound.classList.remove('hidden');
-          quizSection.querySelector('#quiz-scroll').scrollTo({ top: 0, behavior: 'smooth' });
-        }
-      } else {
-        roundEl.classList.add('hidden');
-        quizDone.classList.remove('hidden');
+      stepQuestions.classList.add('hidden');
+      stepResult.classList.remove('hidden');
+      quizSection.querySelector('#quiz-scroll').scrollTo({ top: 0, behavior: 'smooth' });
+
+      if (roundNumber === TOTAL_ROUNDS) {
         window.dispatchEvent(new CustomEvent('quiz-all-submitted', { detail: { answers } }));
+      }
+    });
+
+    // Continuar a la siguiente ronda
+    continueBtn.addEventListener('click', () => {
+      roundEl.classList.add('hidden');
+      const nextRound = quizRoundsContainer.querySelector(`.quiz-round[data-round="${roundNumber + 1}"]`);
+      if (nextRound) {
+        nextRound.classList.remove('hidden');
+        quizSection.querySelector('#quiz-scroll').scrollTo({ top: 0, behavior: 'smooth' });
       }
     });
 
@@ -158,7 +239,6 @@
     }
   });
 
-  // Cerrar el menú si se toca afuera
   document.addEventListener('click', (event) => {
     if (!navMenu.classList.contains('open')) return;
     if (navMenu.contains(event.target) || menuButton.contains(event.target)) return;
@@ -178,6 +258,15 @@
       quizSection.classList.remove('open');
       quizSection.setAttribute('aria-hidden', 'true');
     }
+
+    if (view === 'admin') {
+      adminSection.classList.remove('hidden');
+      requestAnimationFrame(() => adminSection.classList.add('open'));
+      adminSection.setAttribute('aria-hidden', 'false');
+    } else {
+      adminSection.classList.remove('open');
+      adminSection.setAttribute('aria-hidden', 'true');
+    }
   }
 
   navMenu.querySelectorAll('.nav-item').forEach((btn) => {
@@ -185,6 +274,50 @@
       showView(btn.dataset.view);
       closeMenu();
     });
+  });
+
+  /* ------------------------------------------------------------------------
+     Sección secreta de respuestas
+     ------------------------------------------------------------------------ */
+
+  function renderAdminContent() {
+    adminContent.innerHTML = '';
+    for (let r = 1; r <= TOTAL_ROUNDS; r++) {
+      const data = answers[r] || {};
+      const complete = data.name && QUESTIONS.every((q) => data[q.key]);
+
+      const block = document.createElement('div');
+      block.className = 'admin-round';
+
+      if (!complete) {
+        block.innerHTML = `<div class="admin-empty">Ronda ${r}: sin completar</div>`;
+        adminContent.appendChild(block);
+        continue;
+      }
+
+      const nameEl = document.createElement('div');
+      nameEl.className = 'admin-name';
+      nameEl.textContent = data.name;
+      block.appendChild(nameEl);
+
+      QUESTIONS.forEach((q) => {
+        const line = document.createElement('div');
+        line.className = 'admin-answer';
+        line.textContent = data[q.key];
+        block.appendChild(line);
+      });
+
+      adminContent.appendChild(block);
+    }
+  }
+
+  secretButton.addEventListener('click', () => {
+    renderAdminContent();
+    showView('admin');
+  });
+
+  adminClose.addEventListener('click', () => {
+    showView('ar');
   });
 
   // Arranca mostrando la vista de Realidad aumentada (la que ya existía)
