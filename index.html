@@ -29,53 +29,28 @@
   <div id="ar-container"></div>
 
   <!-- Botón hamburguesa (siempre visible, arriba a la derecha) -->
-  <button id="menu-button" aria-label="Abrir menú" aria-expanded="false" aria-controls="quiz-panel">
+  <button id="menu-button" aria-label="Abrir menú" aria-expanded="false" aria-controls="nav-menu">
     <span></span>
     <span></span>
     <span></span>
   </button>
 
-  <!-- Panel lateral con la encuesta -->
-  <div id="quiz-overlay" class="hidden"></div>
-  <aside id="quiz-panel" class="hidden" aria-hidden="true">
-    <div class="quiz-header">
-      <h2>Contanos sobre vos</h2>
-      <button id="quiz-close" aria-label="Cerrar menú">✕</button>
+  <!-- Menú desplegable chico con las 2 secciones -->
+  <nav id="nav-menu" class="hidden" aria-hidden="true">
+    <button type="button" class="nav-item" data-view="ar">Realidad aumentada</button>
+    <button type="button" class="nav-item" data-view="quiz">Preguntas</button>
+  </nav>
+
+  <!-- Sección de preguntas (pantalla completa, independiente de la de AR) -->
+  <section id="quiz-section" class="hidden" aria-hidden="true">
+    <div id="quiz-scroll">
+      <!-- Las 3 rondas de preguntas se generan dinámicamente en quiz.js -->
+      <div id="quiz-rounds"></div>
+      <div id="quiz-done" class="quiz-done hidden">
+        <p>Respuestas enviadas</p>
+      </div>
     </div>
-
-    <div class="quiz-body">
-      <fieldset class="quiz-question">
-        <legend>1. ¿Qué color te representa?</legend>
-        <div class="quiz-options" data-question="color">
-          <button type="button" class="quiz-option" data-value="Azul">Azul</button>
-          <button type="button" class="quiz-option" data-value="Verde">Verde</button>
-          <button type="button" class="quiz-option" data-value="Rojo">Rojo</button>
-          <button type="button" class="quiz-option" data-value="Negro">Negro</button>
-        </div>
-      </fieldset>
-
-      <fieldset class="quiz-question">
-        <legend>2. ¿Dónde te sentís más vos?</legend>
-        <div class="quiz-options" data-question="lugar">
-          <button type="button" class="quiz-option" data-value="En la naturaleza">En la naturaleza</button>
-          <button type="button" class="quiz-option" data-value="En la ciudad">En la ciudad</button>
-          <button type="button" class="quiz-option" data-value="En el mar">En el mar</button>
-          <button type="button" class="quiz-option" data-value="En el desierto">En el desierto</button>
-          <button type="button" class="quiz-option" data-value="En un bosque">En un bosque</button>
-        </div>
-      </fieldset>
-
-      <fieldset class="quiz-question">
-        <legend>3. ¿Qué género musical usarías para describirte?</legend>
-        <div class="quiz-options" data-question="musica">
-          <button type="button" class="quiz-option" data-value="Rock">Rock</button>
-          <button type="button" class="quiz-option" data-value="Reggaeton / Urbano">Reggaeton / Urbano</button>
-          <button type="button" class="quiz-option" data-value="Electrónica">Electrónica</button>
-          <button type="button" class="quiz-option" data-value="Indie / Alternativo">Indie / Alternativo</button>
-        </div>
-      </fieldset>
-    </div>
-  </aside>
+  </section>
 
   <!-- Pantalla inicial -->
   <div id="start-screen" class="overlay">
