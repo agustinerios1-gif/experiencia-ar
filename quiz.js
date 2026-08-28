@@ -23,6 +23,53 @@
 
   const TOTAL_ROUNDS = 3;
 
+  /* ------------------------------------------------------------------------
+     Envío de mail por Formspree cada vez que un usuario termina una ronda
+     (sus 3 preguntas + nombre). No hay backend propio, así que usamos
+     Formspree: un servicio gratuito que recibe un POST desde el navegador
+     y te reenvía el contenido por mail.
+
+     CÓMO CONFIGURARLO (una sola vez):
+     1. Entrá a https://formspree.io/ y creá una cuenta gratuita.
+     2. Creá un formulario nuevo y poné avanti.hqf@gmail.com como email
+        de destino.
+     3. Formspree te va a mandar un mail de confirmación a
+        avanti.hqf@gmail.com — hay que abrirlo y confirmar, si no, no
+        entrega los envíos.
+     4. Formspree te da una URL tipo "https://formspree.io/f/xxxxabcd".
+        Pegá esa URL completa acá abajo, reemplazando el placeholder.
+     ------------------------------------------------------------------------ */
+  const FORMSPREE_ENDPOINT = 'https://formspree.io/f/xyeyygja'; // ⚠️ reemplazar por tu endpoint real de Formspree
+
+  async function sendRoundEmail(round, roundAnswers) {
+    if (FORMSPREE_ENDPOINT.includes('TU_FORM_ID')) {
+      console.warn('Formspree no está configurado todavía (falta reemplazar FORMSPREE_ENDPOINT en quiz.js). No se envió el mail de la ronda', round);
+      return;
+    }
+    try {
+      await fetch(FORMSPREE_ENDPOINT, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          _subject: `Mesa AR — Ronda ${round} completada`,
+          ronda: round,
+          nombre: roundAnswers.name,
+          ...Object.fromEntries(QUESTIONS.map((q) => [q.key, roundAnswers[q.key]])),
+        }),
+      });
+    } catch (err) {
+      console.error('No se pudo enviar el mail de la ronda', round, err);
+    }
+  }
+
+  window.addEventListener('quiz-round-submitted', (event) => {
+    const { round, answers: roundAnswers } = event.detail;
+    sendRoundEmail(round, roundAnswers);
+  });
+
   const menuButton = document.getElementById('menu-button');
   const navMenu = document.getElementById('nav-menu');
   const quizSection = document.getElementById('quiz-section');
